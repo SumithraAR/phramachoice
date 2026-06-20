@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if drug else 'Add' }} Drug — PharmaChoice Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>{{ 'Edit Drug' if drug else 'Add New Drug' }}</h2>
+</div>
+
+<div class="card form-card">
+  <form method="POST" class="drug-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Drug Name</label>
+        <input type="text" name="name" value="{{ drug.name if drug else '' }}" placeholder="e.g. Paracetamol" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category_id" required>
+          <option value="">Select Category</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {{ 'selected' if drug and drug.category_id==cat.id }}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" name="price" id="price" step="0.01" min="0"
+               value="{{ drug.price if drug else '' }}" placeholder="10.00" required oninput="calcDiscounted()">
+      </div>
+      <div class="form-group">
+        <label>Discount (%)</label>
+        <input type="number" name="discount" id="discount" step="0.01" min="0" max="100"
+               value="{{ drug.discount if drug else '' }}" placeholder="0" oninput="calcDiscounted()">
+      </div>
+    </div>
+    <div class="form-group discounted-preview">
+      <label>Discounted Price</label>
+      <div class="price-preview" id="discounted_price">
+        {% if drug %}
+        ₹{{ "%.2f"|format(drug.price - (drug.price * drug.discount / 100)) }}
+        {% else %}
+        ₹0.00
+        {% endif %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Available Stock</label>
+      <input type="number" name="stock" value="{{ drug.stock if drug else '' }}" placeholder="100" min="0" required>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_drugs') }}" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-primary">{{ 'Update Drug' if drug else 'Save Drug' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function calcDiscounted() {
+  const price = parseFloat(document.getElementById('price').value) || 0;
+  const disc = parseFloat(document.getElementById('discount').value) || 0;
+  const result = price - (price * disc / 100);
+  document.getElementById('discounted_price').textContent = '₹' + result.toFixed(2);
+}
+</script>
+{% endblock %}

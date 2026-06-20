@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My Address — PharmaChoice{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>My Address</h2>
+</div>
+
+<div class="card form-card">
+  {% if user %}
+  <div class="address-info">
+    <div class="info-row"><label>Name</label><span>{{ user.name }}</span></div>
+    <div class="info-row"><label>Email</label><span>{{ user.email }}</span></div>
+    <div class="info-row"><label>Phone</label><span>{{ user.phone or '—' }}</span></div>
+    <div class="info-row"><label>Gender</label><span>{{ user.gender or '—' }}</span></div>
+    <div class="info-row"><label>Age</label><span>{{ user.age or '—' }}</span></div>
+    <div class="info-row"><label>PIN Code</label><span>{{ user.pincode or '—' }}</span></div>
+    <div class="info-row"><label>Address</label><span>{{ user.address or 'No address provided.' }}</span></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

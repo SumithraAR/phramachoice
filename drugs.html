@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}View Drugs — PharmaChoice Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>All Drugs</h2>
+  <a href="{{ url_for('add_drug') }}" class="btn-primary">+ Add Drug</a>
+</div>
+
+<!-- Filter -->
+<div class="card filter-card">
+  <form method="GET" class="filter-form">
+    <div class="form-group">
+      <label>Category</label>
+      <select name="category">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.name }}" {{ 'selected' if category_filter==cat.name }}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Drug Name</label>
+      <input type="text" name="drug" value="{{ drug_filter }}" placeholder="Search drug...">
+    </div>
+    <div class="form-group">
+      <label>Sort By</label>
+      <select name="order">
+        <option value="name" {{ 'selected' if order_filter=='name' }}>Name</option>
+        <option value="price" {{ 'selected' if order_filter=='price' }}>Price</option>
+        <option value="stock" {{ 'selected' if order_filter=='stock' }}>Stock</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-primary">Apply Filter</button>
+    <a href="{{ url_for('admin_drugs') }}" class="btn-secondary">Reset</a>
+  </form>
+</div>
+
+{% if drugs %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Drug Name</th>
+        <th>Category</th>
+        <th>Original Price</th>
+        <th>Discounted Price</th>
+        <th>Discount %</th>
+        <th>Stock</th>
+        <th>Last Updated</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in drugs %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><strong>{{ d.name }}</strong></td>
+        <td><span class="badge">{{ d.category_name }}</span></td>
+        <td>₹{{ d.price }}</td>
+        <td>₹{{ d.discounted_price }}</td>
+        <td>{{ d.discount }}%</td>
+        <td>
+          <span class="stock-badge {{ 'danger' if d.stock < 10 else 'ok' }}">{{ d.stock }}</span>
+        </td>
+        <td>{{ d.updated_at.strftime('%d %b %Y') if d.updated_at else '—' }}</td>
+        <td class="action-cell">
+          <a href="{{ url_for('edit_drug', did=d.id) }}" class="btn-sm btn-warning">Edit</a>
+          <a href="{{ url_for('delete_drug', did=d.id) }}"
+             onclick="return confirm('Delete {{ d.name }}?')"
+             class="btn-sm btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><span>💊</span><p>No drugs found. <a href="{{ url_for('add_drug') }}">Add one!</a></p></div>
+{% endif %}
+{% endblock %}

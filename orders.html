@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Orders — PharmaChoice Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>All Orders</h2>
+</div>
+
+{% if orders %}
+<div class="orders-grid">
+  {% for order in orders %}
+  <div class="order-card">
+    <div class="order-card-header">
+      <div>
+        <span class="order-id">Order #{{ order.id }}</span>
+        <span class="order-date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') if order.created_at else '' }}</span>
+      </div>
+      <span class="status-badge status-{{ order.status.lower().replace(' ', '-') }}">{{ order.status }}</span>
+    </div>
+
+    <div class="order-customer">
+      <strong>{{ order.customer_name }}</strong> — 📞 {{ order.phone }}<br>
+      📍 {{ order.address }}, PIN: {{ order.pincode }}
+    </div>
+
+    <div class="order-items-list">
+      {% for drug in order.drugs %}
+      <div class="order-item-row">
+        <span>{{ drug.drug_name }}</span>
+        <span>Qty: {{ drug.quantity }}</span>
+        <span>₹{{ "%.2f"|format(drug.price * drug.quantity) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="order-total">
+      Grand Total: <strong>₹{{ "%.2f"|format(order.total) }}</strong>
+    </div>
+
+    <form method="POST" action="{{ url_for('update_order_status', oid=order.id) }}" class="status-form">
+      <select name="status">
+        <option {{ 'selected' if order.status=='Order Placed' }}>Order Placed</option>
+        <option {{ 'selected' if order.status=='Shipped' }}>Shipped</option>
+        <option {{ 'selected' if order.status=='Delivered' }}>Delivered</option>
+        <option {{ 'selected' if order.status=='Cancelled' }}>Cancelled</option>
+      </select>
+      <button type="submit" class="btn-primary btn-sm">Save Status</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><span>📦</span><p>No orders yet.</p></div>
+{% endif %}
+{% endblock %}

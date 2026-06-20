@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Cart — PharmaChoice{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>🛒 My Cart</h2>
+</div>
+
+{% if cart %}
+<div class="cart-layout">
+  <div class="cart-items">
+    {% for item in cart %}
+    <div class="cart-row">
+      <div class="cart-item-info">
+        <span class="cart-icon">💊</span>
+        <div>
+          <strong>{{ item.name }}</strong>
+          <div class="cart-price">₹{{ item.price }} each</div>
+        </div>
+      </div>
+      <div class="cart-qty-controls">
+        <form method="POST" action="{{ url_for('update_cart') }}" style="display:inline">
+          <input type="hidden" name="drug_id" value="{{ item.drug_id }}">
+          <input type="hidden" name="action" value="decrease">
+          <button type="submit" class="qty-btn">−</button>
+        </form>
+        <span class="qty-display">{{ item.quantity }}</span>
+        <form method="POST" action="{{ url_for('update_cart') }}" style="display:inline">
+          <input type="hidden" name="drug_id" value="{{ item.drug_id }}">
+          <input type="hidden" name="action" value="increase">
+          <button type="submit" class="qty-btn">+</button>
+        </form>
+      </div>
+      <div class="cart-subtotal">₹{{ "%.2f"|format(item.subtotal) }}</div>
+      <a href="{{ url_for('remove_from_cart', drug_id=item.drug_id) }}" class="btn-sm btn-danger">Remove</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cart-summary card">
+    <h3>Order Summary</h3>
+    {% for item in cart %}
+    <div class="summary-row">
+      <span>{{ item.name }} × {{ item.quantity }}</span>
+      <span>₹{{ "%.2f"|format(item.subtotal) }}</span>
+    </div>
+    {% endfor %}
+    <hr>
+    <div class="summary-row grand-total">
+      <span>Grand Total</span>
+      <span>₹{{ "%.2f"|format(grand_total) }}</span>
+    </div>
+    <form method="POST" action="{{ url_for('confirm_order') }}">
+      <button type="submit" class="btn-primary full-width" onclick="return confirm('Confirm your order?')">
+        ✅ Confirm Order
+      </button>
+    </form>
+    <a href="{{ url_for('customer_drugs') }}" class="btn-secondary full-width" style="margin-top:8px;display:block;text-align:center">
+      Continue Shopping
+    </a>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <span>🛒</span>
+  <p>Your cart is empty. <a href="{{ url_for('customer_drugs') }}">Browse medicines</a></p>
+</div>
+{% endif %}
+{% endblock %}
